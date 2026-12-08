@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -81,8 +82,13 @@ class AppConfig:
         return self.app_data_dir / "demo_repo"
 
     def ensure_dirs(self) -> None:
-        self.app_data_dir.mkdir(parents=True, exist_ok=True)
-        self.logs_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.app_data_dir.mkdir(parents=True, exist_ok=True)
+            self.logs_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            self.app_data_dir = Path(tempfile.gettempdir()) / "git_commit_analyzer"
+            self.app_data_dir.mkdir(parents=True, exist_ok=True)
+            self.logs_dir.mkdir(parents=True, exist_ok=True)
 
 
 def load_config(project_root: Path | None = None, app_data_dir: Path | None = None) -> AppConfig:
